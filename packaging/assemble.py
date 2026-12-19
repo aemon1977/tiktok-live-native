@@ -51,7 +51,7 @@ copytree("/usr/lib/python3.12", U / "lib/python3.12",
          ignore=shutil.ignore_patterns("test", "tests", "idlelib", "tkinter", "turtledemo", "ensurepip", "lib2to3", "__pycache__"))
 copytree("/usr/lib/python3/dist-packages", U / "lib/python3/dist-packages", ignore=shutil.ignore_patterns("__pycache__"))
 app = U / "share/tiktok-live-native"
-for f in ("app.py", "engine.py", "tiktok.py", "chat_overlay.py", "obs_launcher.py", "av_test.py", "selftest.py", "README.md"): copy(SRC / f, app / f)
+for f in ("app.py", "i18n.py", "engine.py", "tiktok.py", "chat_overlay.py", "obs_launcher.py", "av_test.py", "selftest.py", "README.md"): copy(SRC / f, app / f)
 copy(SRC / "packaging/smoke.py", app / "smoke.py")
 copy(SRC / "packaging/appimage-icon.thumbnailer", app / "appimage-icon.thumbnailer")
 copy(Path(sh("which", "pactl").strip()), U / "bin/pactl")

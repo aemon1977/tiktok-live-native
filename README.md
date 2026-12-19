@@ -27,6 +27,21 @@ Requisitos del sistema:
 
 Diagnóstico rápido en cualquier PC: `./TikTok-LIVE-Native-x86_64.AppImage --selftest` (y `--obs-test` para el OBS integrado)
 
+## Idioma / Language
+
+La interfaz admite español e inglés. Usa español si el idioma de mensajes del sistema es español e inglés en los demás casos.
+Puedes elegir el idioma al ejecutar la aplicación con `TTLN_LANGUAGE=es` o `TTLN_LANGUAGE=en`.
+
+The interface supports Spanish and English. It follows your system's message language and defaults to English for other locales.
+To explicitly choose English or Spanish:
+
+```bash
+TTLN_LANGUAGE=en ./TikTok-LIVE-Native-x86_64.AppImage
+TTLN_LANGUAGE=es ./TikTok-LIVE-Native-x86_64.AppImage
+```
+
+The same environment variable works with `./run.sh` when running from source.
+
 ## Qué hace
 
 - **Fuentes:** pantalla completa o ventana (portal de escritorio + PipeWire), cámara V4L2 con resolución elegible,
