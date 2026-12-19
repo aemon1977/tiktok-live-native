@@ -4,6 +4,7 @@
 Never logs or stores cookies, tokens or the RTMP URL. /webcast/room/create/ prepares a new room on every call,
 so get_push_url() must only run after the user confirmed a REAL live.
 """
+from i18n import tr
 import configparser, hashlib, shutil, sqlite3, subprocess, tempfile, time
 from pathlib import Path
 import requests
@@ -137,7 +138,7 @@ WEB = {"aid": "1988", "app_name": "tiktok_web", "device_platform": "web", "chann
 
 def _session(log):
     p, rows = find_session()
-    if not p: log("TIKTOK_AUTH=FAIL no_session"); raise RuntimeError("No hay sesión de TikTok en ningún navegador. Inicia sesión en tiktok.com con tu navegador.")
+    if not p: log("TIKTOK_AUTH=FAIL no_session"); raise RuntimeError(tr("No hay sesión de TikTok en ningún navegador. Inicia sesión en tiktok.com con tu navegador."))
     s = requests.Session()
     s.headers.update({"User-Agent": UA, "Accept": "application/json, text/plain, */*",
                       "Referer": "https://www.tiktok.com/live", "Origin": "https://www.tiktok.com"})
@@ -181,14 +182,14 @@ def create_room(log, title=""):
             if not ((d or {}).get("data") or {}).get("stream_url", {}).get("rtmp_push_url"): d = None
         if d is None: d = _json(log, "CREATE_GET", lambda: s.get(API + "room/create/", params=WEB, timeout=15))
     finally: s.close()
-    if d is None: raise RuntimeError("No se pudo contactar con TikTok")
+    if d is None: raise RuntimeError(tr("No se pudo contactar con TikTok"))
     data = d.get("data") or {}
     url = (data.get("stream_url") or {}).get("rtmp_push_url", "")
     if url: Log.secrets.add(url)
     if d.get("status_code") != 0 or not url.startswith("rtmp"):
-        msg = str(data.get("message") or data.get("prompts") or d.get("message") or "sin detalle")[:200]
+        msg = str(data.get("message") or data.get("prompts") or d.get("message") or tr("sin detalle"))[:200]
         log("TIKTOK_AUTH=FAIL" if d.get("status_code") else "TIKTOK_AUTH=PASS"); log("RTMP=NOT_OBTAINED reason=" + msg)
-        raise RuntimeError(f"TikTok no ha devuelto URL RTMP (status_code={d.get('status_code')}): {msg}")
+        raise RuntimeError(tr("TikTok no ha devuelto URL RTMP (status_code={code}): {message}", code=d.get('status_code'), message=msg))
     log("TIKTOK_AUTH=PASS"); log("RTMP=OBTAINED")
     room_id = data.get("id_str") or str(data.get("id") or "")
     owner = data.get("owner") or {}

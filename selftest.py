@@ -4,8 +4,26 @@ import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  
 import ast
 from pathlib import Path
 import engine as E
+from i18n import ENGLISH, language, tr
+from string import Formatter
+from unittest.mock import patch
 
 for f in Path(__file__).parent.glob("*.py"): ast.parse(f.read_text(), str(f))
+
+# The English catalog includes matching named placeholders and honors the chosen language.
+with patch.dict(os.environ, {"TTLN_LANGUAGE": "en"}):
+    assert language() == "en" and tr("Cámara") == "Camera"
+    assert tr("Hay una versión nueva: {tag}", tag="v2") == "A new version is available: v2"
+with patch.dict(os.environ, {"TTLN_LANGUAGE": "es"}):
+    assert language() == "es" and tr("Cámara") == "Cámara"
+    assert tr("Hay una versión nueva: {tag}", tag="v2") == "Hay una versión nueva: v2"
+with patch.dict(os.environ, {"LC_MESSAGES": "es_ES.UTF-8"}, clear=True):
+    assert language() == "es"
+with patch.dict(os.environ, {"LANG": "fr_FR.UTF-8"}, clear=True):
+    assert language() == "en"
+for original, translated in ENGLISH.items():
+    fields = lambda text: {field for _, field, _, _ in Formatter().parse(text) if field}
+    assert fields(original) == fields(translated), original
 
 # caps: DMA_DRM ignored, height lists expanded, 16:9 >=24fps preferred over 4:3
 s = ["video/x-raw, format=(string)DMA_DRM, width=(int)1280, height=(int)720, framerate=(fraction)30/1;",
@@ -50,7 +68,7 @@ assert v["resolution"] == (1280 << 16) | 720 and v["framerate"] == (1 << 16) | 3
 col = OL.scene_collection({**cfg, "orientation": "horizontal"}, {"caps": "image/jpeg,width=1920,height=1080,framerate=30/1",
                                                                  "jpeg": True, "w": 1920, "h": 1080})
 it = {i["name"]: i for i in col["sources"][0]["settings"]["items"]}
-assert (it["Cámara"]["pos"]["x"], it["Cámara"]["bounds"]["x"]) == (E.geometry({**cfg, "orientation": "horizontal"}, 1920, 1080)["camera"][0],
+assert (it[tr("Cámara")]["pos"]["x"], it[tr("Cámara")]["bounds"]["x"]) == (E.geometry({**cfg, "orientation": "horizontal"}, 1920, 1080)["camera"][0],
                                                                    E.geometry({**cfg, "orientation": "horizontal"}, 1920, 1080)["camera"][2])
 
 # TikTok push URL: the signed query belongs to the stream name
